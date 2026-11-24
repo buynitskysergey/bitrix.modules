@@ -3,6 +3,7 @@ $im_default_option = array(
 	'notify_flash_engine_type' => 'cache',
 	'general_chat_id' => 0,
 	'general_chat_message_join' => true,
+	'general_chat_message_invite' => 'Y',
 	'general_chat_message_leave' => false,
 	'allow_send_to_general_chat_all' => 'Y',
 	'allow_send_to_general_chat_rights' => 'AU',

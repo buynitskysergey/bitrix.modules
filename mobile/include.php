@@ -59,6 +59,7 @@ CJSCore::RegisterExt('mobile_tools', [
 		return [
 			'lang_additional' => [
 				'can_perform_calls' => \Bitrix\Main\Loader::includeModule('voximplant') && Bitrix\Voximplant\Security\Helper::canCurrentUserPerformCalls() ? 'Y' : 'N',
+				'stafftrack_offices_in_app' => CMobileHelper::isOfficesOpenSupportedByStaffTrackMobile() ? 'Y' : 'N',
 			],
 		];
 	},

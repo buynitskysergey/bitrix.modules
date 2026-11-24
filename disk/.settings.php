@@ -62,6 +62,7 @@ use Bitrix\Disk\Internal\Service\Audit\AuditSettingsService;
 use Bitrix\Disk\Internal\Service\Audit\AuditSettingsUpdateLock;
 use Bitrix\Disk\Internal\Service\CustomServerConfig;
 use Bitrix\Disk\Internal\Service\DockedUpload\QueueRateLimiter;
+use Bitrix\Disk\Internal\Service\MarkdownEditor\PreviewRateLimiter;
 use Bitrix\Disk\Internal\Service\Restrictions\EffectivePolicyResolver;
 use Bitrix\Disk\Internal\Service\Restrictions\ExtensionListNormalizer;
 use Bitrix\Disk\Internal\Service\Restrictions\FormatPolicyRuleCreationLock;
@@ -760,6 +761,13 @@ return [
 			'disk.dockedUpload.rateLimiter' => [
 				'constructor' => static function () {
 					return new QueueRateLimiter(
+						ServiceLocator::getInstance()->get(PersistentStorageInterface::class),
+					);
+				},
+			],
+			'disk.markdownEditor.previewRateLimiter' => [
+				'constructor' => static function () {
+					return new PreviewRateLimiter(
 						ServiceLocator::getInstance()->get(PersistentStorageInterface::class),
 					);
 				},

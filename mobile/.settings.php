@@ -13,6 +13,12 @@ return [
 		],
 		'readonly' => true,
 	],
+	'ui.uploader' => [
+		'value' => [
+			'allowUseControllers' => true,
+		],
+		'readonly' => true,
+	],
 	'feature-flags' => [
 		'value' => [
 			'defaultNamespace' => '\\Bitrix\\Mobile\\Public\\Features',
@@ -37,7 +43,6 @@ return [
 			\Bitrix\Mobile\Feature\BitrixAnswersFeature::class,
 			\Bitrix\Mobile\Feature\BitrixAnswersSandboxFeature::class,
 			\Bitrix\Mobile\Feature\MyCompanyFeature::class,
-			\Bitrix\Mobile\Feature\QrLoginFeature::class,
 		],
 		'readonly' => true,
 	],
@@ -131,6 +136,23 @@ return [
 							->get(\Bitrix\Mobile\BitrixGpt\Voice\AudioEngine::class),
 					];
 				},
+			],
+		],
+		'readonly' => true,
+	],
+	'marketing' => [
+		'value' => [
+			'facts' => [
+				\Bitrix\Mobile\Internal\Service\Marketing\Fact\PortalFacts::class,
+				\Bitrix\Mobile\Internal\Service\Marketing\Fact\UserFacts::class,
+				\Bitrix\Mobile\Internal\Service\Marketing\Fact\ActionFacts::class,
+				\Bitrix\Mobile\Internal\Service\Marketing\Fact\PermissionFacts::class,
+				\Bitrix\Mobile\Internal\Onboarding\Fact\CampaignHistoryFacts::class,
+			],
+			'rules' => [
+				\Bitrix\Mobile\Internal\Onboarding\Rule\CampaignRuleSet::class,
+				\Bitrix\Mobile\Internal\Service\Marketing\Rule\SupportBannersRuleSet::class,
+				\Bitrix\Mobile\Internal\Service\Marketing\Rule\TasksActivationBannerRuleSet::class,
 			],
 		],
 		'readonly' => true,

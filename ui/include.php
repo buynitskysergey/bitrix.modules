@@ -6,6 +6,7 @@ $documentRoot = Loader::getDocumentRoot();
 if (is_dir($documentRoot . '/bitrix/modules/ui/dev/'))
 {
 	// developer mode
+	Loader::registerNamespace('Bitrix\\UI\\Controller\\Dev\\E2e', __DIR__ . '/dev/e2e');
 	Loader::registerNamespace('Bitrix\Ui\Dev',	$documentRoot . '/bitrix/modules/ui/dev');
 }
 

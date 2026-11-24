@@ -1,4 +1,5 @@
 <?php
+
 return [
 	'controllers' => [
 		'value' => [
@@ -10,5 +11,5 @@ return [
 			],
 		],
 		'readonly' => true,
-	]
+	],
 ];

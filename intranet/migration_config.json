@@ -1,6 +1,7 @@
 {
     "defaultTableName": "b_intranet_user",
     "installDirectoriesMapping": {
+        "install/admin": "admin",
         "install/components": "components",
         "install/gadgets": "gadgets",
         "install/images": "images",

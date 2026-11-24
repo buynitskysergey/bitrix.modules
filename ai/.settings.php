@@ -1,6 +1,8 @@
 <?php
 
 use Bitrix\AI\Integration\Ui\EntitySelector\PromptCategoriesProvider;
+use Bitrix\AI\Image\Url\Runtime;
+use Bitrix\AI\Image\Url\RuntimeInterface;
 use Bitrix\AI\Limiter\SharedMonthlyPoolService;
 use Bitrix\Main\License\UrlProvider;
 
@@ -25,6 +27,10 @@ return [
 	],
 	'services' => [
 		'value' => [
+			RuntimeInterface::class => [
+				'className' => Runtime::class,
+				'singleton' => false,
+			],
 			SharedMonthlyPoolService::class => [
 				'className' => SharedMonthlyPoolService::class,
 			],

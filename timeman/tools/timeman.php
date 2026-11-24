@@ -476,15 +476,15 @@ if (check_bitrix_sessid() && $USER->IsAuthorized())
 
 						$arAccessUsers = CTimeMan::GetAccess();
 
-						$bCanEditAll = in_array('*', $arAccessUsers['WRITE']);
-						$bCanEditUser = in_array($USER_ID, $arAccessUsers['WRITE']);
-
 						$res = ["success" => false];
 
-						if (
-							$arReport["MARK"] == "X"
-							&& ($bCanEditAll || $bCanEditUser || CTimeMan::IsAdmin() || $USER_ID == $USER->GetID())
-						)
+						if (\Bitrix\Timeman\Security\FullReportTextPermission::canEdit(
+							(int)$USER->GetID(),
+							(int)$USER_ID,
+							(string)$arReport['MARK'],
+							$arAccessUsers['WRITE'],
+							CTimeMan::IsAdmin()
+						))
 						{
 							if (CTimeManReportFull::Update($ID, ["REPORT" => $REPORT, "PLANS" => $PLAN]))
 							{
@@ -697,7 +697,22 @@ if (check_bitrix_sessid() && $USER->IsAuthorized())
 									$arAccessUsers['WRITE'],
 									CTimeMan::IsAdmin()
 								) ? 'Y' : 'N';
-								$res["INFO"]['CAN_EDIT_TEXT'] = ($report["APPROVE"] == "Y") ? "N" : "Y";
+								$res["INFO"]['CAN_EDIT_TEXT'] = \Bitrix\Timeman\Security\FullReportTextPermission::canEdit(
+									(int)$USER->GetID(),
+									(int)$USER_ID,
+									(string)$report['MARK'],
+									$arAccessUsers['WRITE'],
+									CTimeMan::IsAdmin()
+								) ? 'Y' : 'N';
+
+								$res["INFO"]['CAN_MANAGE_ATTACHMENTS'] = (
+									$report['APPROVE'] !== 'Y'
+									&& (new \Bitrix\Timeman\Security\ReportAttachmentPermission())->canManage(
+										(int)$report['USER_ID'],
+										(int)$USER->GetID(),
+										$arAccessUsers['WRITE'],
+									)
+								) ? 'Y' : 'N';
 
 								$culture = \Bitrix\Main\Application::getInstance()->getContext()->getCulture();
 								$dayMonthFormat = $culture->getDayMonthFormat();

@@ -16,4 +16,10 @@ return [
 		],
 		'readonly' => true,
 	],
+	'feature-flags' => [
+		'value' => [
+			'defaultNamespace' => '\\Bitrix\\UI\\Config\\Feature',
+		],
+		'readonly' => true,
+	],
 ];

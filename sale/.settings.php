@@ -57,6 +57,9 @@ return array(
 			'sale.priceRounder' => [
 				'className' => \Bitrix\Sale\Public\Service\PriceRounder::class,
 			],
+			'sale.moduleAccess' => [
+				'className' => \Bitrix\Sale\Public\Service\ModuleAccess::class,
+			],
 		],
 	],
 	'ui.entity-selector' => [

@@ -206,6 +206,12 @@ if(!CModule::IncludeModule('iblock'))
 }
 else
 {
+	if ($iblockID <= 0 || CIBlock::GetPermission($iblockID) < 'U')
+	{
+		CHTTP::SetStatus('403 Forbidden');
+		die();
+	}
+
 	$ID = 1;
 	if($_SERVER["REQUEST_METHOD"] === "POST" && check_bitrix_sessid())
 	{

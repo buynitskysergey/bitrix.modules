@@ -1,0 +1,6 @@
+{
+    "defaultTableName": "b_pull_push",
+    "installDirectoriesMapping": {
+        "install/js": "js"
+    }
+}

@@ -14,6 +14,8 @@ use Bitrix\BIConnector\Integration\UI\EntitySelector\SupersetDashboardTagProvide
 use Bitrix\BIConnector\Integration\UI\EntitySelector\UnlinkedSupersetDashboardProvider;
 use Bitrix\BIConnector\Integration\UI\EntitySelector\SupersetGroupProvider;
 use Bitrix\BIConnector\Integration\UI\EntitySelector\TableGroupProvider;
+use Bitrix\BIConnector\Integration\UI\EntitySelector\TableFieldProvider;
+use Bitrix\BIConnector\Integration\UI\EntitySelector\TableProvider;
 use Bitrix\BIConnector\Integration\UI\EntitySelector\DigestPeriodProvider;
 use Bitrix\BIConnector\Integration\UI\EntitySelector\SupersetScopeProvider;
 use Bitrix\BIConnector\Integration\UI\EntitySelector\UsageStatChartProvider;
@@ -29,6 +31,8 @@ use Bitrix\BIConnector\Internal\Repository\Mapper\SupersetDashboardShareMapper;
 use Bitrix\BIConnector\Internal\Repository\SupersetDashboardShareBanRepository;
 use Bitrix\BIConnector\Internal\Repository\SupersetDashboardShareRepository;
 use Bitrix\BIConnector\Internal\Services\Share\AuthorShareStateService;
+use Bitrix\BIConnector\Internal\Services\Share\GuestCredentialsService;
+use Bitrix\BIConnector\Internal\Services\Share\GuestInstanceWakeupService;
 use Bitrix\BIConnector\Internal\Services\Share\SharePasswordService;
 use Bitrix\BIConnector\Public\Provider\AgentOperationsProvider;
 use Bitrix\BIConnector\Public\Provider\ShareProvider;
@@ -216,6 +220,12 @@ return [
 					'repository' => \Bitrix\Main\DI\ServiceLocator::getInstance()->get('biconnector.repository.share'),
 				],
 			],
+			'biconnector.service.shareGuestCredentials' => [
+				'className' => GuestCredentialsService::class,
+			],
+			'biconnector.service.shareInstanceWakeup' => [
+				'className' => GuestInstanceWakeupService::class,
+			],
 			'biconnector.service.authorShareState' => [
 				'className' => AuthorShareStateService::class,
 				'constructorParams' => static fn() => [
@@ -390,6 +400,20 @@ return [
 					'provider' => [
 						'moduleId' => 'biconnector',
 						'className' => TableGroupProvider::class,
+					],
+				],
+				[
+					'entityId' => 'biconnector-table',
+					'provider' => [
+						'moduleId' => 'biconnector',
+						'className' => TableProvider::class,
+					],
+				],
+				[
+					'entityId' => 'biconnector-table-field',
+					'provider' => [
+						'moduleId' => 'biconnector',
+						'className' => TableFieldProvider::class,
 					],
 				],
 				[

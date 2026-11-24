@@ -3,6 +3,7 @@
 use Bitrix\Disk\Document\OnlyOffice\Bitrix24Scenario;
 use Bitrix\Disk\Document\OnlyOffice\ExporterBitrix24Scenario;
 use Bitrix\Disk\Driver;
+use Bitrix\Disk\Integration\AiAssistant;
 use Bitrix\Disk\Internal\Repository\DockedUpload\DockedUploadItemRepository;
 use Bitrix\Disk\Internal\Repository\Interface\DockedUploadQueueRepositoryInterface;
 use Bitrix\Disk\Internal\Service\DockedUpload\BizProcParameterDescriptorProvider;
@@ -49,6 +50,9 @@ Loader::registerAutoLoadClasses(
 		"bitrix\\disk\\controller\\auditsettings" => "lib/controller/AuditSettings.php",
 		"bitrix\\disk\\controller\\filepicker" => "lib/controller/FilePicker.php",
 		"bitrix\\disk\\controller\\destination" => "lib/controller/Destination.php",
+		AiAssistant\HtmlAiMessageHandler::class => 'lib/integration/aiassistant/HtmlAiMessageHandler.php',
+		AiAssistant\HtmlAiTerminalHandler::class => 'lib/integration/aiassistant/HtmlAiTerminalHandler.php',
+		AiAssistant\HtmlAiLockPullHandler::class => 'lib/integration/aiassistant/HtmlAiLockPullHandler.php',
 	)
 );
 
