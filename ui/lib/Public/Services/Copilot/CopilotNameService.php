@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Bitrix\Ui\Public\Services\Copilot;
 
 use Bitrix\Main\Application;
+use Bitrix\Ui\Public\Enum\Copilot\CopilotAgentName;
+use Bitrix\Ui\Public\Enum\Copilot\CopilotModelName;
 use Bitrix\Ui\Public\Enum\Copilot\CopilotName;
 
 class CopilotNameService
@@ -17,9 +19,20 @@ class CopilotNameService
 		return $this->isWestZone() ? CopilotName::COPILOT->value : CopilotName::BITRIX_GPT->value;
 	}
 
+	/** @deprecated Use getAgentName() for the agent or getModelName() for the model. */
 	public function getCopilotAgentName(): string
 	{
-		return $this->isWestZone() ? CopilotName::COPILOT_AGENT->value : CopilotName::BITRIX_GPT_AGENT->value;
+		return $this->isWestZone() ? CopilotAgentName::COPILOT->value : CopilotModelName::BITRIX_GPT->value;
+	}
+
+	public function getAgentName(): string
+	{
+		return $this->isWestZone() ? CopilotAgentName::COPILOT->value : CopilotAgentName::BITRIX_GPT->value;
+	}
+
+	public function getModelName(): string
+	{
+		return $this->isWestZone() ? CopilotModelName::COPILOT->value : CopilotModelName::BITRIX_GPT->value;
 	}
 
 	private function isWestZone(): bool

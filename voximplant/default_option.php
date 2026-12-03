@@ -1,5 +1,5 @@
 <?php
-$voximplant_default_option = array(
+$voximplant_default_option = [
 	"account_name" => "",
 	"account_balance" => "",
 	"account_payed" => "N",
@@ -22,6 +22,6 @@ $voximplant_default_option = array(
 	"ignore_maximum_numbers" => "N",
 	"ignore_maximum_groups" => "N",
 	"ignore_maximum_group_members" => "N",
-	"combination_intercept_group" => "*11"
-);
-?>
+	"combination_intercept_group" => "*11",
+	"controller_url" => "",
+];

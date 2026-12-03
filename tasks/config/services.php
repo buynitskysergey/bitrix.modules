@@ -1,5 +1,6 @@
 <?php
 
+use Bitrix\Tasks\Access\AccessCacheLoader;
 use Bitrix\Tasks\Control\Log\TaskLogService;
 use Bitrix\Tasks\Deadline\Internals\Repository\Cache\Managed\CacheDeadlineUserOptionRepository;
 use Bitrix\Tasks\Deadline\Internals\Repository\DeadlineUserOptionRepositoryInterface;
@@ -23,6 +24,7 @@ use Bitrix\Tasks\Onboarding\Promo\Repository\Cache\CacheInviteToMobileRepository
 use Bitrix\Tasks\Onboarding\Promo\Repository\InviteToMobileRepositoryInterface;
 use Bitrix\Tasks\Replication\Replicator\RegularTemplateTaskReplicator;
 use Bitrix\Tasks\Scrum\Service\EntityService;
+use Bitrix\Tasks\V2\Infrastructure\Agent\RetryTaskChatAvatar;
 use Bitrix\Tasks\V2\Internal\Access\Factory\ControllerFactory;
 use Bitrix\Tasks\V2\Internal\Access\Factory\ControllerFactoryInterface;
 use Bitrix\Tasks\V2\Internal\DI\Container;
@@ -52,6 +54,8 @@ use Bitrix\Tasks\V2\Internal\Repository\CheckListRepository;
 use Bitrix\Tasks\V2\Internal\Repository\CheckListRepositoryInterface;
 use Bitrix\Tasks\V2\Internal\Repository\CheckListRevisionRepository;
 use Bitrix\Tasks\V2\Internal\Repository\CheckListRevisionRepositoryInterface;
+use Bitrix\Tasks\V2\Internal\Repository\CheckListTaskLinkRepository;
+use Bitrix\Tasks\V2\Internal\Repository\CheckListTaskLinkRepositoryInterface;
 use Bitrix\Tasks\V2\Internal\Repository\CheckListUserOptionRepository;
 use Bitrix\Tasks\V2\Internal\Repository\CheckListUserOptionRepositoryInterface;
 use Bitrix\Tasks\V2\Internal\Repository\CheckListViewOptionRepository;
@@ -160,6 +164,8 @@ use Bitrix\Tasks\V2\Internal\Repository\Template\TemplateTagRepositoryInterface;
 use Bitrix\Tasks\V2\Internal\Repository\TimerRepositoryInterface;
 use Bitrix\Tasks\V2\Internal\Repository\UserFieldSchemeRepository;
 use Bitrix\Tasks\V2\Internal\Repository\UserFieldSchemeRepositoryInterface;
+use Bitrix\Tasks\V2\Internal\Repository\UserFieldSchemeOptionRepository;
+use Bitrix\Tasks\V2\Internal\Repository\UserFieldSchemeOptionRepositoryInterface;
 use Bitrix\Tasks\V2\Internal\Repository\UserOptionRepository;
 use Bitrix\Tasks\V2\Internal\Repository\UserOptionRepositoryInterface;
 use Bitrix\Tasks\V2\Internal\Repository\UserRepositoryInterface;
@@ -174,6 +180,7 @@ use Bitrix\Tasks\V2\Internal\Repository\ViewRepositoryInterface;
 use Bitrix\Tasks\V2\Internal\Service\Consistency\ConfigConsistencyResolver;
 use Bitrix\Tasks\V2\Internal\Service\Consistency\ConsistencyResolverInterface;
 use Bitrix\Tasks\V2\Internal\Service\Task\Mutation\TaskMutationRegistry;
+use Bitrix\Tasks\V2\Internal\Service\Task\TaskChatAvatarRetrySchedulerInterface;
 use Bitrix\Tasks\V2\Internal\Service\Esg\EgressController;
 use Bitrix\Tasks\V2\Internal\Service\Esg\EgressInterface;
 use Bitrix\Tasks\V2\Internal\Service\Task\Action\Ping\ChatMessagePing;
@@ -181,6 +188,7 @@ use Bitrix\Tasks\V2\Internal\Service\Task\Action\Ping\ForumCommentPing;
 use Bitrix\Tasks\V2\Internal\Service\Task\Action\Ping\PingActionInterface;
 use Bitrix\Tasks\V2\Internal\Service\Task\Stage\StageCompatibilityService;
 use Bitrix\Tasks\V2\Internal\Service\UserRoleCheckerInterface;
+use Bitrix\Tasks\V2\Public\Service\Access\MembersDepartmentsPreloaderInterface;
 
 return [
 	'value' => [
@@ -235,6 +243,9 @@ return [
 		TaskMutationRegistry::class => [
 			'className' => TaskMutationRegistry::class,
 		],
+		TaskChatAvatarRetrySchedulerInterface::class => [
+			'className' => RetryTaskChatAvatar::class,
+		],
 		ControllerFactoryInterface::class => [
 			'constructor' => static fn(): ControllerFactoryInterface => ControllerFactory::getInstance(),
 		],
@@ -279,6 +290,9 @@ return [
 		],
 		CheckListRevisionRepositoryInterface::class => [
 			'className' => CheckListRevisionRepository::class,
+		],
+		CheckListTaskLinkRepositoryInterface::class => [
+			'className' => CheckListTaskLinkRepository::class,
 		],
 		CheckListUserOptionRepositoryInterface::class => [
 			'className' => CheckListUserOptionRepository::class,
@@ -415,6 +429,9 @@ return [
 		UserFieldSchemeRepositoryInterface::class => [
 			'className' => UserFieldSchemeRepository::class,
 		],
+		UserFieldSchemeOptionRepositoryInterface::class => [
+			'className' => UserFieldSchemeOptionRepository::class,
+		],
 		TemplateReadRepositoryInterface::class => [
 			'className' => TemplateReadRepository::class,
 		],
@@ -480,6 +497,9 @@ return [
 		],
 		UserRoleCheckerInterface::class => [
 			'className' => UserRoleChecker::class,
+		],
+		MembersDepartmentsPreloaderInterface::class => [
+			'className' => AccessCacheLoader::class,
 		],
 		// endregion
 

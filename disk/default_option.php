@@ -9,6 +9,7 @@ $disk_default_option = array(
 	"disk_restriction_storage_size_enabled" => "N",
 	"disk_allow_use_external_link" => "Y",
 	"disk_object_lock_enabled" => "N",
+	"disk_vibeoffice_auto_edit_mode" => "N",
 	"disk_version_limit_per_file" => 0,
 	"disk_audit_enabled" => "N",
 	"disk_audit_was_ever_enabled" => "N",

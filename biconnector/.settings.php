@@ -15,6 +15,7 @@ use Bitrix\BIConnector\Integration\UI\EntitySelector\UnlinkedSupersetDashboardPr
 use Bitrix\BIConnector\Integration\UI\EntitySelector\SupersetGroupProvider;
 use Bitrix\BIConnector\Integration\UI\EntitySelector\TableGroupProvider;
 use Bitrix\BIConnector\Integration\UI\EntitySelector\TableFieldProvider;
+use Bitrix\BIConnector\Integration\UI\EntitySelector\RowRuleProvider;
 use Bitrix\BIConnector\Integration\UI\EntitySelector\TableProvider;
 use Bitrix\BIConnector\Integration\UI\EntitySelector\DigestPeriodProvider;
 use Bitrix\BIConnector\Integration\UI\EntitySelector\SupersetScopeProvider;
@@ -33,6 +34,7 @@ use Bitrix\BIConnector\Internal\Repository\SupersetDashboardShareRepository;
 use Bitrix\BIConnector\Internal\Services\Share\AuthorShareStateService;
 use Bitrix\BIConnector\Internal\Services\Share\GuestCredentialsService;
 use Bitrix\BIConnector\Internal\Services\Share\GuestInstanceWakeupService;
+use Bitrix\BIConnector\Internal\Services\Share\ShareAuthorAccessService;
 use Bitrix\BIConnector\Internal\Services\Share\SharePasswordService;
 use Bitrix\BIConnector\Public\Provider\AgentOperationsProvider;
 use Bitrix\BIConnector\Public\Provider\ShareProvider;
@@ -165,6 +167,15 @@ return [
 					'biconnector.builder.table.schema.get' => 'Bitrix\\BIConnector\\'
 						. 'Infrastructure\\Rest\\Documentation\\Builder\\Method\\'
 							. 'TableSchemaGetMethodProvider',
+					'biconnector.builder.dashboard.placement.get' => 'Bitrix\\BIConnector\\'
+						. 'Infrastructure\\Rest\\Documentation\\Builder\\Method\\'
+							. 'DashboardPlacementGetMethodProvider',
+					'biconnector.builder.dashboard.placement.options' => 'Bitrix\\BIConnector\\'
+						. 'Infrastructure\\Rest\\Documentation\\Builder\\Method\\'
+							. 'DashboardPlacementOptionsMethodProvider',
+					'biconnector.builder.dashboard.placement.update' => 'Bitrix\\BIConnector\\'
+						. 'Infrastructure\\Rest\\Documentation\\Builder\\Method\\'
+							. 'DashboardPlacementUpdateMethodProvider',
 				],
 			],
 		],
@@ -225,6 +236,9 @@ return [
 			],
 			'biconnector.service.shareInstanceWakeup' => [
 				'className' => GuestInstanceWakeupService::class,
+			],
+			'biconnector.service.shareAuthorAccess' => [
+				'className' => ShareAuthorAccessService::class,
 			],
 			'biconnector.service.authorShareState' => [
 				'className' => AuthorShareStateService::class,
@@ -414,6 +428,13 @@ return [
 					'provider' => [
 						'moduleId' => 'biconnector',
 						'className' => TableFieldProvider::class,
+					],
+				],
+				[
+					'entityId' => 'biconnector-row-rule',
+					'provider' => [
+						'moduleId' => 'biconnector',
+						'className' => RowRuleProvider::class,
 					],
 				],
 				[

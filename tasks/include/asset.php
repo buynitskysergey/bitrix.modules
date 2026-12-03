@@ -263,6 +263,17 @@ $assets = [
 		'bundle_js' => 'tasks_kanban',
 		'bundle_css' => 'tasks_kanban',
 	],
+	[
+		'code' => 'task_kanban_bulk_actions',
+		'js' => [
+			$assetRoot . 'kanban/bulk-actions.js',
+		],
+		'rel' => [
+			'task_kanban',
+			'ui.actionpanel',
+			'tasks.group-actions-stepper',
+		],
+	],
 
 	[
 		'code' => 'task_graph_circle',

@@ -4,6 +4,7 @@ namespace Bitrix\BIConnector\Configuration;
 use Bitrix\Bitrix24;
 use Bitrix\BIConnector\Configuration\Feature\ChartAnalysisFlag;
 use Bitrix\BIConnector\Configuration\Feature\DemoReportsFlag;
+use Bitrix\BIConnector\Configuration\Feature\SourcePermissionsFlag;
 use Bitrix\BIConnector\Configuration\Feature\RowRulesFlag;
 use Bitrix\BIConnector\Configuration\Feature\TablePermissionsFlag;
 use Bitrix\BIConnector\Public\Features;
@@ -142,6 +143,21 @@ final class Feature
 	public static function isTablePermissionsRolledOut(): bool
 	{
 		return Main\Config\Feature::isEnabled(TablePermissionsFlag::class);
+	}
+
+	/**
+	 * The external source permission axis: the tariff half, the external entities and the rollout flag.
+	 * The tariff half stays in the conjunction for the reason given at isTablePermissionsEnabled().
+	 *
+	 * @return bool
+	 */
+	public static function isSourcePermissionsEnabled(): bool
+	{
+		return
+			self::isBiBuilderRightsEnabled()
+			&& self::isExternalEntitiesEnabled()
+			&& Main\Config\Feature::isEnabled(SourcePermissionsFlag::class)
+		;
 	}
 
 	/**

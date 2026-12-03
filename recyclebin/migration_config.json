@@ -1,0 +1,7 @@
+{
+    "defaultTableName": "b_recyclebin",
+    "installDirectoriesMapping": {
+        "install/components": "components",
+        "install/js": "js"
+    }
+}

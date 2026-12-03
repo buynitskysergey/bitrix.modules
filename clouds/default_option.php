@@ -13,4 +13,5 @@ $clouds_default_option = [
 	'resize_touch_period_days' => 7,
 	'resize_cache_max_age_days' => 60,
 	'resize_cache_clean_batch' => 100,
+	'resize_cache_row_keep_days' => 30,
 ];

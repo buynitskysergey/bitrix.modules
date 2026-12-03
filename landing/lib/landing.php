@@ -348,7 +348,7 @@ class Landing extends \Bitrix\Landing\Internals\BaseTable
 				'TPL_ID' => $landing['SITE_TPL_ID'],
 				'LANDING_ID_INDEX' => $landing['SITE_LANDING_ID_INDEX'],
 			];
-			$siteTplId = max($landing['SITE_TPL_ID'], 0);
+			$siteTplId = max((int)$landing['SITE_TPL_ID'], 0);
 			$this->tplId = (int)$landing['TPL_ID'] > 0
 				? (int)$landing['TPL_ID']
 				: $siteTplId
@@ -1206,7 +1206,12 @@ class Landing extends \Bitrix\Landing\Internals\BaseTable
 									(($domainReplace && $bitrix24) ? $row['SITE_ID'] : '/') .
 									(($rowPreviewMode && $bitrix24) ? 'preview/' . $publicHash . '/' : '') .
 									($row['FOLDER_ID'] ? ltrim(Folder::getFullPath($row['FOLDER_ID'], $row['SITE_ID_ORIG'], $lastFolderItem), '/') : '');
-				$folderIndex = $row['ID'] == $lastFolderItem['INDEX_ID'] || !$lastFolderItem['INDEX_ID'] && trim($row['CODE'], '/') === $lastFolderItem['CODE'];
+				$folderIndex = $row['ID'] == ($lastFolderItem['INDEX_ID'] ?? null)
+												||
+											!($lastFolderItem['INDEX_ID'] ?? null)
+											&& isset($lastFolderItem['CODE'])
+											&& trim((string)($row['CODE'] ?? ''), '/') === $lastFolderItem['CODE']
+				;
 				$data[$row['ID']] = $fullUrl[$row['ID']] .
 									(($row['ID'] == $row['SITE_ID_INDEX'] || $folderIndex || $row['RULE']) ? '' : $row['CODE']);
 				if (!$row['RULE'])
@@ -2616,6 +2621,44 @@ class Landing extends \Bitrix\Landing\Internals\BaseTable
 	}
 
 	/**
+	 * Writes the history step of a cut block. The block itself stays where it is stored:
+	 * it leaves its place on the paste only.
+	 * @param int $id Block id.
+	 * @return bool
+	 */
+	public function cutBlock(int $id): bool
+	{
+		if (!isset($this->blocks[$id]))
+		{
+			$this->error->addError(
+				'BLOCK_NOT_FOUND',
+				Loc::getMessage('LANDING_BLOCK_NOT_FOUND')
+			);
+
+			return false;
+		}
+
+		if ($this->blocks[$id]->getAccess() < Block::ACCESS_X)
+		{
+			$this->error->addError(
+				'ACCESS_DENIED',
+				Loc::getMessage('LANDING_BLOCK_ACCESS_DENIED')
+			);
+
+			return false;
+		}
+
+		if (History::isActive())
+		{
+			$history = new History($this->id, History::ENTITY_TYPE_LANDING);
+			// a repeated cut of the block is the step it already has: the refused duplicate is no failure
+			$history->push('REMOVE_BLOCK', ['block' => $this->blocks[$id]]);
+		}
+
+		return true;
+	}
+
+	/**
 	 * Mark delete or not the block.
 	 * @param int $id Block id.
 	 * @param boolean $mark Mark.
@@ -2653,10 +2696,11 @@ class Landing extends \Bitrix\Landing\Internals\BaseTable
 				}
 				if ($this->blocks[$id]->save())
 				{
-					$metrika->send();
-
 					if ($mark)
 					{
+						// the event tells about a removal: a restored block is not one
+						$metrika->send();
+
 						if (History::isActive())
 						{
 							$history = new History($this->id, History::ENTITY_TYPE_LANDING);
@@ -3208,6 +3252,12 @@ class Landing extends \Bitrix\Landing\Internals\BaseTable
 				$this->resortBlocks();
 				// search index
 				$newBlock->save();
+				// the paste of a cut block is undone as its removal; the history belongs to one page
+				if ($move && $same && History::isActive())
+				{
+					$history = new History($this->id, History::ENTITY_TYPE_LANDING);
+					$history->push('ADD_BLOCK', ['block' => $newBlock]);
+				}
 			}
 			//change dates
 			if ($this->error->isEmpty())
@@ -3341,6 +3391,16 @@ class Landing extends \Bitrix\Landing\Internals\BaseTable
 	 */
 	private function pasteBlock(int $id, int $afterId, bool $move, bool $checkSiteType): ?int
 	{
+		if (!$this->canEdit())
+		{
+			$this->error->addError(
+				'ACCESS_DENIED',
+				Loc::getMessage('LANDING_BLOCK_ACCESS_DENIED')
+			);
+
+			return null;
+		}
+
 		if (!$this->canPutBlockOnPage($id))
 		{
 			return null;

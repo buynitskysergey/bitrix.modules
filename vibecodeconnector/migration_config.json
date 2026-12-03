@@ -3,6 +3,7 @@
     "installDirectoriesMapping": {
         "install/admin": "admin",
         "install/js": "js",
-        "install/routes": "routes"
+        "install/routes": "routes",
+        "install/activities": "activities"
     }
 }

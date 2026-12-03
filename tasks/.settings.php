@@ -16,4 +16,5 @@ return [
 	'events' => require __DIR__ . '/config/events.php',
 	'rest' => require __DIR__ . '/config/rest.php',
 	'aiassistant.marta' => require __DIR__ . '/config/marta.php',
+	'bizproc.nodefilter' => require __DIR__ . '/config/bizproc-nodefilter.php',
 ];

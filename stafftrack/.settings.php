@@ -3,6 +3,7 @@
 use Bitrix\Intranet\Settings\Tools\ToolsManager;
 use Bitrix\Main\Loader;
 use Bitrix\StaffTrack\Internal\Integration\Intranet\ToolAvailabilityService;
+use Bitrix\StaffTrack\Infrastructure\Messenger\OfficeStaffNotifyReceiver;
 use Bitrix\StaffTrack\Internal\Integration\Timeman\TimeZoneService;
 use Bitrix\Timeman\Helper\TimeHelper;
 
@@ -51,6 +52,23 @@ return [
 						? ToolsManager::getInstance()
 						: null,
 				),
+			],
+		],
+		'readonly' => true,
+	],
+	'messenger' => [
+		'value' => [
+			'queues' => [
+				/** @see \Bitrix\StaffTrack\Internal\Service\Office\OfficeStaffNotifyMessage::QUEUE */
+				'stafftrack_office_staff_notify' => [
+					'handler' => OfficeStaffNotifyReceiver::class,
+					'limit' => 1,
+					'retry_strategy' => [
+						'max_retries' => 3,
+						'delay' => 60,
+						'multiplier' => 2,
+					],
+				],
 			],
 		],
 		'readonly' => true,

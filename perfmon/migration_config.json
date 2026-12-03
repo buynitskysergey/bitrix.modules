@@ -1,0 +1,9 @@
+{
+    "defaultTableName": "b_perf_hit",
+    "installDirectoriesMapping": {
+        "install/admin": "admin",
+        "install/themes": "themes",
+        "install/images": "images",
+        "install/wizards": "wizards"
+    }
+}

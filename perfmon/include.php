@@ -7,6 +7,7 @@ CModule::AddAutoloadClasses(
 		'CPerfomanceKeeper' => 'classes/general/keeper.php',
 		'CPerfomanceHit' => 'classes/general/hit.php',
 		'CPerfomanceComponent' => 'classes/general/component.php',
+		'CPerfomanceAgent' => 'classes/general/agent.php',
 		'CPerfomanceSQL' => 'classes/general/sql.php',
 		'CPerfomanceTable' => 'classes/general/table.php',
 		'CPerfomanceTableList' => 'classes/general/table.php',

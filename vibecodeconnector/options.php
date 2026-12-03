@@ -7,6 +7,7 @@ use Bitrix\Main\Config\Feature;
 use Bitrix\Main\DI\ServiceLocator;
 use Bitrix\Main\Loader;
 use Bitrix\Main\Localization\Loc;
+use Bitrix\Vibecodeconnector\Infrastructure\Admin\CloudSharedKeyForm;
 use Bitrix\Vibecodeconnector\Internal\Config\Feature\CabinetSeamlessEntry;
 use Bitrix\Vibecodeconnector\Internal\Exception\InvalidEndpointUrlException;
 use Bitrix\Vibecodeconnector\Internal\Exception\PublicKeyFetchFailedException;
@@ -22,7 +23,7 @@ use Bitrix\Vibecodeconnector\Internal\Service\Endpoint\BaseEndpointProvider;
 use Bitrix\Vibecodeconnector\Internal\Service\Endpoint\CloudEndpointProvider;
 use Bitrix\Vibecodeconnector\Internal\Service\Endpoint\EndpointUrlGuard;
 use Bitrix\Vibecodeconnector\Internal\Service\PublicKey\CloudKeySourceSettings;
-use Bitrix\Vibecodeconnector\Internal\Service\PublicKey\CloudSharedKeyProvisioner;
+use Bitrix\Vibecodeconnector\Internal\Service\PublicKey\CloudSharedKeyStatus;
 use Bitrix\Vibecodeconnector\Internal\Service\PublicKey\CloudSharedKeyStore;
 use Bitrix\Vibecodeconnector\Internal\Service\PublicKey\PairingKeyRefresher;
 use Bitrix\Vibecodeconnector\Internal\Service\PublicKey\PublicKeySource;
@@ -70,7 +71,7 @@ $embedCreateSettings = ServiceLocator::getInstance()->get(EmbedCreateSettings::c
 $embedCoworkAdminSettings = ServiceLocator::getInstance()->get(EmbedCoworkAdminSettings::class);
 $pairingKeyRefresher = ServiceLocator::getInstance()->get(PairingKeyRefresher::class);
 $pairingSettings = ServiceLocator::getInstance()->get(PairingSettings::class);
-$cloudSharedKeyProvisioner = ServiceLocator::getInstance()->get(CloudSharedKeyProvisioner::class);
+$cloudSharedKeyForm = new CloudSharedKeyForm();
 $cloudKeySourceSettings = ServiceLocator::getInstance()->get(CloudKeySourceSettings::class);
 $pairingRepository = ServiceLocator::getInstance()->get(PairingRepository::class);
 $botService = ServiceLocator::getInstance()->get(BotService::class);
@@ -300,63 +301,18 @@ if (
 	}
 	elseif ($action === 'RefreshCloudSharedKey')
 	{
-		try
-		{
-			$cloudSharedKeyProvisioner->provisionManually($service(CloudSharedKeyStore::class)->get());
-			$cloudSharedRefreshSuccess = true;
-		}
-		catch (PublicKeyFetchFailedException $e)
-		{
-			$cloudSharedRefreshError = $e->getMessage();
-		}
-		catch (\Throwable $e)
-		{
-			$cloudSharedRefreshError = $e->getMessage();
-		}
+		$result = $cloudSharedKeyForm->refresh();
+		$cloudSharedRefreshSuccess = $result->isSuccess();
+		$cloudSharedRefreshError = $result->getErrorMessages()[0] ?? null;
 	}
 	elseif ($action === 'SaveAndRefreshCloudSharedKey')
 	{
-		$newCloudUrl = trim((string)$request->getPost('cloud_shared_endpoint_url'));
-
-		$urlAccepted = true;
-		if ($newCloudUrl === '')
-		{
-			$cloudEndpointProvider->clearCloudUrl();
-		}
-		else
-		{
-			try
-			{
-				$service(EndpointUrlGuard::class)->assertValid($newCloudUrl);
-				$cloudEndpointProvider->setCloudUrl($newCloudUrl);
-			}
-			catch (InvalidEndpointUrlException $e)
-			{
-				$cloudSharedRefreshError = $e->getMessage();
-				$urlAccepted = false;
-			}
-		}
-
-		if ($urlAccepted)
-		{
-			$cloudKeySourceSettings->setSource(
-				PublicKeySource::tryFromOrDefault((string)$request->getPost('cloud_shared_key_source')),
-			);
-
-			try
-			{
-				$cloudSharedKeyProvisioner->provisionManually($service(CloudSharedKeyStore::class)->get());
-				$cloudSharedRefreshSuccess = true;
-			}
-			catch (PublicKeyFetchFailedException $e)
-			{
-				$cloudSharedRefreshError = $e->getMessage();
-			}
-			catch (\Throwable $e)
-			{
-				$cloudSharedRefreshError = $e->getMessage();
-			}
-		}
+		$result = $cloudSharedKeyForm->saveAndRefresh(
+			(string)$request->getPost('cloud_shared_endpoint_url'),
+			(string)$request->getPost('cloud_shared_key_source'),
+		);
+		$cloudSharedRefreshSuccess = $result->isSuccess();
+		$cloudSharedRefreshError = $result->getErrorMessages()[0] ?? null;
 	}
 	elseif ($action === 'SwitchPairingKeySource')
 	{
@@ -382,7 +338,7 @@ $isRegistered = $registrationService->isRegistered();
 $isCloudSharedConfigured = $registrationService->isCloudSharedConfigured();
 $isCloudSharedAvailable = $registrationService->isCloudSharedAvailable();
 $cloudSharedKeyFetchedAt = $service(CloudSharedKeyStore::class)->getFetchedAt();
-$isCloudSharedKeyStored = $service(CloudSharedKeyStore::class)->get() !== '';
+$cloudSharedKeyStatus = $service(CloudSharedKeyStore::class)->getStatus();
 $pairings = $registrationService->listPairings();
 $ttlHint = $pairingSettings->getMaxTtlSeconds();
 
@@ -681,14 +637,12 @@ $cloudSharedKeyLogUrl = $eventLogUrl(CloudSharedKeyLog::AUDIT_TYPE_ID);
 		</td>
 		<td>
 			<?php
-			// The date is stamped only when the portal fetches the key itself; a key delivered by
-			// an update lands in the option directly and has no mark.
-			echo match (true) {
-				$cloudSharedKeyFetchedAt > 0 => Loc::getMessage('VIBECODECONNECTOR_OPT_CLOUD_SHARED_KEY_FETCHED', [
+			echo match ($cloudSharedKeyStatus) {
+				CloudSharedKeyStatus::FETCHED => Loc::getMessage('VIBECODECONNECTOR_OPT_CLOUD_SHARED_KEY_FETCHED', [
 					'#DATE#' => htmlspecialcharsbx(ConvertTimeStamp($cloudSharedKeyFetchedAt, 'FULL')),
 				]),
-				$isCloudSharedKeyStored => Loc::getMessage('VIBECODECONNECTOR_OPT_CLOUD_SHARED_KEY_DELIVERED'),
-				default => Loc::getMessage('VIBECODECONNECTOR_OPT_CLOUD_SHARED_KEY_NOT_FETCHED'),
+				CloudSharedKeyStatus::DELIVERED => Loc::getMessage('VIBECODECONNECTOR_OPT_CLOUD_SHARED_KEY_DELIVERED'),
+				CloudSharedKeyStatus::NOT_FETCHED => Loc::getMessage('VIBECODECONNECTOR_OPT_CLOUD_SHARED_KEY_NOT_FETCHED'),
 			};
 			?>
 		</td>

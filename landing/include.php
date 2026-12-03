@@ -2,6 +2,11 @@
 
 use Bitrix\Landing\Manager;
 
+if (is_dir(__DIR__ . '/dev'))
+{
+	\Bitrix\Main\Loader::registerNamespace('Bitrix\\Landing\\Controller\\Dev', __DIR__ . '/dev');
+}
+
 $pathJS = '/bitrix/js/landing';
 $pathTemplate24 = 'templates/';
 $pathTemplate24 .= Manager::getTemplateId(
@@ -128,7 +133,6 @@ $jsConfig = [
 		],
 		'rel' => [
 			'main.core',
-			'main.polyfill.intersectionobserver',
 			'landing.utils',
 			'ui.fonts.opensans',
 		],
@@ -335,9 +339,7 @@ $jsConfig = [
 		'js' => [
 			$pathTemplate24 . '/assets/js/helpers/lazyload.js',
 		],
-		'rel' => [
-			'main.polyfill.intersectionobserver',
-		]
+		'rel' => []
 	],
 
 	'landing_auto_font_scale' => [
@@ -361,4 +363,13 @@ $jsConfig = [
 foreach ($jsConfig as $code => $ext)
 {
 	\CJSCore::registerExt($code, $ext);
+}
+
+// E2e provisioning controllers live under dev/, which is not part of a shipped portal, so they exist only in
+// a developer checkout. Only dev/e2e is registered: the rest of dev/ holds scripts that run when included, and
+// the action resolver loads a class before any filter of a controller, so a registered script would be reachable
+// by anyone. A new controller goes to dev/e2e or to a directory of its own with its own registration.
+if (is_dir(__DIR__ . '/dev/e2e'))
+{
+	\Bitrix\Main\Loader::registerNamespace('Bitrix\\Landing\\Controller\\Dev\\E2e', __DIR__ . '/dev/e2e');
 }

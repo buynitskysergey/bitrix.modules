@@ -31,4 +31,8 @@
 	\Bitrix\Sign\Controllers\V1\B2e\Signers::class => 'lib/Controllers/V1/B2e/Signers.php',
 	\Bitrix\Sign\Controllers\V1\B2e\Onboarding::class => 'lib/Controllers/V1/B2e/Onboarding.php',
 	\Bitrix\Sign\Controllers\V1\B2e\Document\Placeholder::class => 'lib/Controllers/V1/B2e/Document/Placeholder.php',
+	\Bitrix\Sign\Controllers\V1\B2e\Document\Processing::class => 'lib/Controllers/V1/B2e/Document/Processing.php',
+	\Bitrix\Sign\Controllers\V1\B2e\Document\Protocol::class => 'lib/Controllers/V1/B2e/Document/Protocol.php',
+	\Bitrix\Sign\Controllers\V1\B2e\HandOut::class => 'lib/Controllers/V1/B2e/HandOut.php',
+	\Bitrix\Sign\Controllers\V1\B2e\HcmLinkMonitoring::class => 'lib/Controllers/V1/B2e/HcmLinkMonitoring.php',
 ]);

@@ -24,7 +24,9 @@ use Bitrix\Disk\Internal\Entity\CustomServers\OnlyOfficeCustomServer;
 use Bitrix\Disk\Internal\Entity\CustomServers\R7CustomServer;
 use Bitrix\Disk\Internal\Integration\Bizproc\ManualStartCapabilities;
 use Bitrix\Disk\Internal\Integration\Bizproc\PilotStartFormParameters;
+use Bitrix\Disk\Internal\Integration\Intranet\DepartmentDirectory;
 use Bitrix\Disk\Internal\Interface\CustomServerDataRepositoryInterface;
+use Bitrix\Disk\Internal\Interface\DepartmentDirectoryInterface;
 use Bitrix\Disk\Internal\Interface\TeamDirectoryInterface;
 use Bitrix\Disk\Internal\Messenger\Audit\AuditReceiver;
 use Bitrix\Disk\Internal\Model\AuditMessengerMessageTable;
@@ -547,6 +549,9 @@ return [
 			UserQuotaAssignmentRepositoryInterface::class => [
 				'className' => BitrixOrmUserQuotaRepository::class,
 			],
+			DepartmentDirectoryInterface::class => [
+				'className' => DepartmentDirectory::class,
+			],
 			// A string service id is built without autowiring, so the provider is resolved by its
 			// own class key: the id stays a stable handle while dependencies stay in the constructor.
 			'disk.restrictionsAvailabilityProvider' => [
@@ -793,6 +798,7 @@ return [
 	'b24documents' => [
 		'value' => [
 			'serverListEndpoint' => 'https://oo-proxy.bitrix.info/settings/config.json',
+			'vibeofficeCloudProxy' => 'oo-proxy-ms.bitrix.info',
 		],
 		'readonly' => true,
 	],

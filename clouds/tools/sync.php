@@ -1,7 +1,7 @@
 <?php
 $_SERVER['DOCUMENT_ROOT'] = realpath(dirname(__FILE__) . '/../../../..');
 $DOCUMENT_ROOT = $_SERVER['DOCUMENT_ROOT'];
-
+/** @var string[] $argv */
 $childrenCount = intval($argv[1]);
 if ($childrenCount <= 0)
 {

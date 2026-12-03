@@ -20,7 +20,7 @@ $aTabs = [
 ];
 $tabControl = new CAdminTabControl('tabControl', $aTabs);
 
-/* @var $request \Bitrix\Main\HttpRequest */
+/** @var \Bitrix\Main\HttpRequest $request */
 $request = \Bitrix\Main\Context::getCurrent()->getRequest();
 
 CModule::IncludeModule($module_id);

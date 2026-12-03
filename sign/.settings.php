@@ -1,5 +1,6 @@
 <?php
 
+use Bitrix\Main\DI\ServiceLocator;
 use Bitrix\Sign\Access\Model\UserModelRepository;
 use Bitrix\Sign\Access\Service\AccessService;
 use Bitrix\Sign\Access\Service\SelectorSourceAccessService;
@@ -22,6 +23,12 @@ return [
 				'\\Bitrix\\Sign\\Controllers\\V1' => 'api_v1',
 			],
 			'defaultNamespace' => '\\Bitrix\\Sign\\Controller',
+		],
+		'readonly' => true,
+	],
+	'rest' => [
+		'value' => [
+			'defaultNamespace' => '\\Bitrix\\Sign\\Rest\\V3\\Controller',
 		],
 		'readonly' => true,
 	],
@@ -408,6 +415,9 @@ return [
 			'sign.service.integration.humanresources.structurenode' => [
 				'className' => \Bitrix\Sign\Service\Integration\HumanResources\StructureNodeService::class,
 			],
+			'sign.service.integration.tasks.processingTask' => [
+				'className' => Service\Integration\Tasks\ProcessingTaskService::class,
+			],
 			'sign.service.integration.disk' => [
 				'className' => Service\Integration\Disk\DiskService::class,
 			],
@@ -502,6 +512,140 @@ return [
 					];
 				},
 			],
+			'sign.service.api.document.filled.file' => [
+				'className' => Service\Api\Document\FilledFileService::class,
+				'constructorParams' => static function() {
+					// a client of its own and not the shared one: the build of a copy answers only when
+					// the service has rendered it, so this is the single call of the portal whose length
+					// has to be bound explicitly
+					return [
+						'api' => new Service\ApiService(
+							apiEndpoint: Config\Storage::instance()->getApiEndpoint(),
+							streamTimeout: Service\Api\Document\FilledFileService::READ_TIMEOUT,
+						),
+					];
+				},
+			],
+			'sign.service.handOut.document' => [
+				'className' => Service\HandOut\HandOutDocumentService::class,
+			],
+			'sign.service.handOut.serviceDocument' => [
+				'className' => Service\HandOut\ServiceDocumentService::class,
+				'constructorParams' => static fn() => [
+					'documentRepository' => Service\Container::instance()->getDocumentRepository(),
+					'memberRepository' => Service\Container::instance()->getMemberRepository(),
+					'memberService' => Service\Container::instance()->getMemberService(),
+					'userService' => Service\Container::instance()->getUserService(),
+				],
+			],
+			'sign.service.handOut.recipientEligibility' => [
+				'className' => Service\HandOut\RecipientEligibilityService::class,
+				'constructorParams' => static fn() => [
+					'profileProvider' => Service\Container::instance()->getServiceProfileProvider(),
+					'userService' => Service\Container::instance()->getUserService(),
+				],
+			],
+			'sign.service.handOut.issuedFile' => [
+				'className' => Service\HandOut\IssuedFileService::class,
+				'constructorParams' => static fn() => [
+					'fileRepository' => Service\Container::instance()->getFileRepository(),
+					'entityFileRepository' => Service\Container::instance()->getEntityFileRepository(),
+				],
+			],
+			'sign.service.handOut.template' => [
+				'className' => Service\HandOut\HandOutTemplateService::class,
+				'constructorParams' => static fn() => [
+					'documentRepository' => Service\Container::instance()->getDocumentRepository(),
+					'templateRepository' => Service\Container::instance()->getDocumentTemplateRepository(),
+					'templateFolderRepository' => Service\Container::instance()->getTemplateFolderRepository(),
+					'blankRepository' => Service\Container::instance()->getBlankRepository(),
+				],
+			],
+			'sign.service.handOut.kitMetadata' => [
+				'className' => Service\HandOut\KitMetadataService::class,
+				'constructorParams' => static fn() => [
+					'serviceDocumentService' => Service\Container::instance()->getHandOutServiceDocumentService(),
+					'templateService' => Service\Container::instance()->getHandOutTemplateService(),
+				],
+			],
+			'sign.service.handOut.operationArchive' => [
+				'className' => Service\HandOut\OperationArchiveService::class,
+				'constructorParams' => static fn() => [
+					'serviceDocumentService' => Service\Container::instance()->getHandOutServiceDocumentService(),
+					'metadataService' => Service\Container::instance()->getHandOutKitMetadataService(),
+					'memberRepository' => Service\Container::instance()->getMemberRepository(),
+					'entityFileRepository' => Service\Container::instance()->getEntityFileRepository(),
+					'fileRepository' => Service\Container::instance()->getFileRepository(),
+					'issuedFileService' => Service\Container::instance()->getHandOutIssuedFileService(),
+					'handOutRepository' => Service\Container::instance()->getHandOutRepository(),
+				],
+			],
+			'sign.service.handOut.recipientKitArchive' => [
+				'className' => Service\HandOut\RecipientKitArchiveService::class,
+				'constructorParams' => static fn() => [
+					'serviceDocumentService' => Service\Container::instance()->getHandOutServiceDocumentService(),
+					'entityFileRepository' => Service\Container::instance()->getEntityFileRepository(),
+					'issuedFileService' => Service\Container::instance()->getHandOutIssuedFileService(),
+					'templateService' => Service\Container::instance()->getHandOutTemplateService(),
+				],
+			],
+			'sign.service.handOut.queue' => [
+				'className' => Service\HandOut\HandOutQueueService::class,
+				'constructorParams' => static fn() => [
+					'handOutRepository' => Service\Container::instance()->getHandOutRepository(),
+					'logger' => Service\Container::instance()->getLogger('HandOut'),
+					'chatMessageService' => Service\Container::instance()->getHandOutChatMessageService(),
+					'sourceRepository' => new Repository\HandOut\SourceRepository(),
+					'queueWakeupService' => null,
+						'operationArchiveService' => Service\Container::instance()->getHandOutOperationArchiveService(),
+					'fileRepository' => Service\Container::instance()->getFileRepository(),
+				],
+			],
+			'sign.service.sign.wizard.operation' => [
+				'className' => Service\Sign\Wizard\WizardOperationService::class,
+			],
+			'sign.service.handOut.chatMessage' => [
+				'className' => Service\HandOut\ChatMessageService::class,
+				'constructorParams' => static fn() => [
+					'imService' => Service\Container::instance()->getImService(),
+					'handOutRepository' => Service\Container::instance()->getHandOutRepository(),
+					'serviceDocumentService' => Service\Container::instance()->getHandOutServiceDocumentService(),
+					'templateService' => Service\Container::instance()->getHandOutTemplateService(),
+					'userService' => Service\Container::instance()->getUserService(),
+					'urlGenerator' => Service\Container::instance()->getUrlGeneratorService(),
+					'sanitizer' => Service\Container::instance()->getMessageTextSanitizer(),
+					'hrBot' => new Service\Integration\Imbot\HrBot(),
+				],
+			],
+			'sign.service.handOut.composition' => [
+				'className' => Service\HandOut\CompositionService::class,
+				'constructorParams' => static fn() => [
+					'handOutRepository' => Service\Container::instance()->getHandOutRepository(),
+				],
+			],
+			'sign.service.handOut.result' => [
+				'className' => Service\HandOut\ResultService::class,
+				'constructorParams' => static fn() => [
+					'handOutRepository' => Service\Container::instance()->getHandOutRepository(),
+					'compositionService' => Service\Container::instance()->getHandOutCompositionService(),
+					'metadataService' => Service\Container::instance()->getHandOutKitMetadataService(),
+					'userService' => Service\Container::instance()->getUserService(),
+				],
+			],
+			'sign.service.handOut.issuedRecord' => [
+				'className' => Service\HandOut\IssuedRecordService::class,
+				'constructorParams' => static fn() => [
+					'handOutRepository' => Service\Container::instance()->getHandOutRepository(),
+					'documentRepository' => Service\Container::instance()->getDocumentRepository(),
+					'memberRepository' => Service\Container::instance()->getMemberRepository(),
+					'entityFileRepository' => Service\Container::instance()->getEntityFileRepository(),
+					'sourceRepository' => new Repository\HandOut\SourceRepository(),
+					'issuedRecordRepository' => new Repository\HandOut\IssuedRecordRepository(),
+				],
+			],
+			'sign.repository.handOut' => [
+				'className' => Repository\HandOut\HandOutRepository::class,
+			],
 			'sign.service.api.document.signing' => [
 				'className' => Service\Api\Document\SigningService::class,
 				'constructorParams' => static function() {
@@ -519,6 +663,42 @@ return [
 						'serializer' => new ItemPropertyJsonSerializer(),
 					];
 				},
+			],
+			'sign.service.api.document.protocolSignatureInfo' => [
+				'className' => Service\Api\Document\ProtocolSignatureInfoService::class,
+				'constructorParams' => static fn() => [
+					'api' => new Service\ApiService(
+						apiEndpoint: Config\Storage::instance()->getApiEndpoint(),
+						timeout: Service\Api\Document\ProtocolSignatureInfoService::REQUEST_TIMEOUT,
+						streamTimeout: Service\Api\Document\ProtocolSignatureInfoService::REQUEST_TIMEOUT,
+					),
+				],
+			],
+			'sign.service.sign.protocol.signatureInfoProvider' => [
+				'className' => Service\Sign\Protocol\SignatureInfoProvider::class,
+				'constructorParams' => static fn() => [
+					'protocolSignatureInfoService' => Service\Container::instance()->getProtocolSignatureInfoService(),
+					'clientFactory' => new Service\Sign\Protocol\SignatureInfoClientFactory(
+						apiEndpoint: Config\Storage::instance()->getApiEndpoint(),
+					),
+				],
+			],
+			'sign.service.sign.protocol.read' => [
+				'className' => Service\Sign\Protocol\ProtocolReadService::class,
+				'constructorParams' => static fn() => [
+					'memberRepository' => Service\Container::instance()->getMemberRepository(),
+					'signatureInfoProvider' => Service\Container::instance()->getProtocolSignatureInfoProvider(),
+					'userService' => Service\Container::instance()->getUserService(),
+					'memberService' => Service\Container::instance()->getMemberService(),
+					'myCompanyService' => Service\Container::instance()->getCrmMyCompanyService(),
+					'userRepository' => Service\Container::instance()->getUserRepository(),
+				],
+			],
+			'sign.service.sign.protocol.availability' => [
+				'className' => Service\Sign\Protocol\ProtocolAvailabilityService::class,
+				'constructorParams' => static fn() => [
+					'accessControllerFactory' => Service\Container::instance()->getAccessControllerFactory(),
+				],
 			],
 			'sign.service.api.mobile' => [
 				'className' => Service\Api\MobileService::class,
@@ -550,8 +730,14 @@ return [
 					'accessControllerFactory' => Service\Container::instance()->getAccessControllerFactory(),
 				],
 			],
+			'sign.service.sign.file.archive' => [
+				'className' => Service\Sign\FileArchiveService::class,
+			],
 			'sign.service.sign.blank.archive' => [
 				'className' => Service\Sign\BlankArchiveService::class,
+				'constructorParams' => static fn() => [
+					'fileArchiveService' => Service\Container::instance()->getSignFileArchiveService(),
+				],
 			],
 			'sign.service.sign.blank.file' => [
 				'className' => Service\Sign\BlankFileService::class,
@@ -825,6 +1011,9 @@ return [
 			'sign.service.integration.humanresources.hcmlink.signedFile' => [
 				'className' => Service\Integration\HumanResources\HcmLinkSignedFileService::class,
 			],
+			'sign.service.integration.humanresources.hcmlink.monitoringPresenter' => [
+				'className' => Service\Integration\HumanResources\HcmLinkMonitoringPresenter::class,
+			],
 			'sign.service.integration.humanresources.node' => [
 				'className' => Service\Integration\HumanResources\NodeService::class,
 			],
@@ -836,6 +1025,10 @@ return [
 			],
 			'sign.service.b2e.myDocumentsGrid.data' => [
 				'className' => Service\B2e\MyDocumentsGrid\DataService::class,
+				'constructorParams' => static fn() => [
+					'handedOutDataService' => Service\Container::instance()
+						->getMyDocumentsGridHandedOutDataService(),
+				],
 			],
 			'sign.service.b2e.myDocument.event' => [
 				'className' => Service\B2e\MyDocumentsGrid\EventService::class,
@@ -848,6 +1041,16 @@ return [
 			],
 			'sign.service.b2e.myDocumentsGrid.signedFile' => [
 				'className' => Service\B2e\MyDocumentsGrid\SignedFileService::class,
+			],
+			'sign.service.b2e.myDocumentsGrid.handedOutData' => [
+				'className' => Service\B2e\MyDocumentsGrid\HandedOutDataService::class,
+				'constructorParams' => static fn() => [
+					'issuedRecordService' => Service\Container::instance()->getHandOutIssuedRecordService(),
+					'userService' => Service\Container::instance()->getUserService(),
+				],
+			],
+			'sign.service.b2e.myDocuments.bulkDownload' => [
+				'className' => Service\B2e\MyDocuments\BulkDownloadService::class,
 			],
 			'sign.service.preset.templates' => [
 				'className' => Service\Sign\PresetTemplatesService::class,
@@ -918,6 +1121,12 @@ return [
 			'sign.service.document.template.blankDownload' => [
 				'className' => Service\Sign\Document\Template\BlankDownloadService::class,
 			],
+			'sign.service.document.template.usage' => [
+				'className' => Service\Sign\Document\Template\UsageService::class,
+			],
+			'sign.service.document.template.usagePlaceFinder' => [
+				'className' => Service\Sign\Document\Template\Usage\BizprocPlaceFinder::class,
+			],
 			'sign.service.sign.document.signUntil' => [
 				'className' => Service\Sign\Document\SignUntilService::class,
 			],
@@ -948,11 +1157,56 @@ return [
 					];
 				},
 			],
+			Service\Api\B2e\CompanyProviderStateService::class => [
+				'className' => Service\Api\B2e\CompanyProviderStateService::class,
+				'constructorParams' => static function() {
+					return [
+						'api' => Service\Container::instance()->getApiService(),
+						'serializer' => new ItemPropertyJsonSerializer(),
+					];
+				},
+			],
 			'sign.service.b2e.company' => [
 				'className' => Service\B2e\CompanyService::class,
 				'constructorParams' => static function() {
 					return [
 						'apiCompanyService' => Service\Container::instance()->getApiCompanyService(),
+						'companyProviderStateService' => ServiceLocator::getInstance()->get(
+							Service\Api\B2e\CompanyProviderStateService::class,
+						),
+					];
+				},
+			],
+			Service\B2e\GoskeyReplacement\TargetResolver::class => [
+				'className' => Service\B2e\GoskeyReplacement\TargetResolver::class,
+			],
+			Service\B2e\GoskeyReplacement\PassService::class => [
+				'className' => Service\B2e\GoskeyReplacement\PassService::class,
+				'constructorParams' => static function() {
+					$container = Service\Container::instance();
+					$locator = ServiceLocator::getInstance();
+
+					return [
+						'documentRepository' => $container->getDocumentRepository(),
+						'companyService' => $container->getCompanyService(),
+						'targetResolver' => $locator->get(Service\B2e\GoskeyReplacement\TargetResolver::class),
+						'companyReplacementService' => $locator->get(
+							Service\B2e\GoskeyReplacement\CompanyReplacementService::class,
+						),
+						'myCompanyService' => $container->getCrmMyCompanyService(),
+					];
+				},
+			],
+			Service\B2e\GoskeyReplacement\CompanyReplacementService::class => [
+				'className' => Service\B2e\GoskeyReplacement\CompanyReplacementService::class,
+				'constructorParams' => static function() {
+					$container = Service\Container::instance();
+
+					return [
+						'documentRepository' => $container->getDocumentRepository(),
+						'memberRepository' => $container->getMemberRepository(),
+						'requiredFieldRepository' => $container->getRequiredFieldRepository(),
+						'legalLogService' => $container->getLegalLogService(),
 					];
 				},
 			],
@@ -989,6 +1243,17 @@ return [
 					'provider' => [
 						'moduleId' => 'sign',
 						'className' => \Bitrix\Sign\Integration\Ui\EntitySelector\SignersListsProvider::class,
+					],
+				],
+				[
+					'entityId' => 'sign-template',
+					'options' => [
+						'dynamicLoad' => true,
+						'dynamicSearch' => true,
+					],
+					'provider' => [
+						'moduleId' => 'sign',
+						'className' => \Bitrix\Sign\Integration\Ui\EntitySelector\TemplateProvider::class,
 					],
 				],
 				[

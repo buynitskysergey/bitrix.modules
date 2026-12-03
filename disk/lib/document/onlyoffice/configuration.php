@@ -81,17 +81,51 @@ final class Configuration
 	}
 
 	/**
+	 * Reads from the master past the option cache. The agent may write the secret in another process or on another node.
+	 *
 	 * @see \Bitrix\DocumentProxy\Controller\Registration::registerClientAction()
 	 * @return string|null
 	 */
 	public function getTempSecretForDomainVerification(): ?string
 	{
-		return Option::get(Driver::INTERNAL_MODULE_ID, 'disk_onlyoffice_temp_secret', null);
+		$row = $this->readTempSecretRowFromMaster();
+
+		return $row === false ? null : $row['VALUE'];
 	}
 
 	public function resetTempSecretForDomainVerification(): void
 	{
 		Option::set(Driver::INTERNAL_MODULE_ID, 'disk_onlyoffice_temp_secret', null);
+	}
+
+	/**
+	 * Wipes the temporary secret only if it is still the given one: another registration running at the same
+	 * time may have stored its own, and it must survive. The value is read past the option cache, from the master.
+	 */
+	public function resetTempSecretForDomainVerificationIfSame(string $secret): void
+	{
+		$row = $this->readTempSecretRowFromMaster();
+		if ($row !== false && hash_equals($secret, (string)$row['VALUE']))
+		{
+			$this->resetTempSecretForDomainVerification();
+		}
+	}
+
+	private function readTempSecretRowFromMaster(): array|false
+	{
+		$pool = Main\Application::getInstance()->getConnectionPool();
+		$pool->useMasterOnly(true);
+		try
+		{
+			return Main\Application::getConnection()->query((new Main\DB\SqlExpression(
+				'SELECT VALUE FROM b_option WHERE MODULE_ID = ?s AND NAME = ?s',
+				Driver::INTERNAL_MODULE_ID, 'disk_onlyoffice_temp_secret',
+			))->compile())->fetch();
+		}
+		finally
+		{
+			$pool->useMasterOnly(false);
+		}
 	}
 
 	public function storeTempSecretForDomainVerification(string $value): void

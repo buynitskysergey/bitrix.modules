@@ -13,6 +13,8 @@ return [
 		'task.time.start' => 'transaction',
 		'task.time.stop' => 'transaction',
 		'task.checklist.save' => 'transaction',
+		'checklist.link.create' => 'transaction',
+		'checklist.link.unlink' => 'transaction',
 		'task.parent.set' => 'transaction',
 		'task.related.delete' => 'transaction',
 		'task.parent.delete' => 'transaction',

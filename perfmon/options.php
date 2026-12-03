@@ -25,6 +25,8 @@ if ($RIGHT >= 'R') :
 		['sql_backtrace', GetMessage('PERFMON_OPTIONS_SQL_BACKTRACE'), ['checkbox']],
 		['slow_sql_log', GetMessage('PERFMON_OPTIONS_SLOW_SQL_LOG'), ['checkbox'], GetMessage('PERFMON_OPTIONS_SLOW_SQL_NOTE')],
 		['slow_sql_time', GetMessage('PERFMON_OPTIONS_SLOW_SQL_TIME'), ['text', 6]],
+		['agent_log', GetMessage('PERFMON_OPTIONS_AGENT_LOG'), ['checkbox'], GetMessage('PERFMON_OPTIONS_AGENT_LOG_NOTE')],
+		['slow_agent_time', GetMessage('PERFMON_OPTIONS_SLOW_AGENT_TIME'), ['text', 6]],
 	];
 
 	$ormOptions = [
@@ -102,6 +104,7 @@ if ($RIGHT >= 'R') :
 			CPerfomanceHit::Clear();
 			CPerfomanceError::Clear();
 			CPerfomanceCache::Clear();
+			CPerfomanceAgent::Clear();
 		}
 
 		$active = $request->getPost('ACTIVE');
@@ -220,6 +223,12 @@ if ($RIGHT >= 'R') :
 							if ($arOption[0] == 'slow_sql_time')
 							{
 								echo GetMessage('PERFMON_OPTIONS_SLOW_SQL_TIME_SEC');
+							}
+						?>
+						<?php
+							if ($arOption[0] == 'slow_agent_time')
+							{
+								echo GetMessage('PERFMON_OPTIONS_SLOW_AGENT_TIME_SEC');
 							}
 						?>
 						<?php
