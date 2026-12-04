@@ -20,6 +20,8 @@ final class Configuration
 	public const MODE_CLOUD = 2;
 	public const MODE_LOCAL = 3;
 
+	public const CLOUD_REGISTRATION_OPTIONS = ['disk_onlyoffice_b24_clientid', 'disk_onlyoffice_b24_secretkey', 'disk_onlyoffice_b24_serverhost'];
+
 	protected ?string $originalServer = null;
 	protected ?string $customServer = null;
 	protected ?string $originalSecretKey = null;
@@ -181,20 +183,80 @@ final class Configuration
 	/**
 	 * @return null|array{clientId: string, secretKey: string, serverHost: string}
 	 */
-	public function getStoredCloudRegistrationData(): ?array
+	public function getStoredCloudRegistrationData(bool $fresh = false): ?array
 	{
-		$data = array_filter([
-			'clientId' => Option::get(Driver::INTERNAL_MODULE_ID, 'disk_onlyoffice_b24_clientId'),
-			'secretKey' => Option::get(Driver::INTERNAL_MODULE_ID, 'disk_onlyoffice_b24_secretKey'),
-			'serverHost' => Option::get(Driver::INTERNAL_MODULE_ID, 'disk_onlyoffice_b24_serverHost'),
-		]);
-
-		if (count($data) === 3)
+		$fields = ['clientId', 'secretKey', 'serverHost'];
+		$values = $fresh ? $this->readCloudRegistrationOptions() : [];
+		$data = [];
+		foreach ($fields as $field)
 		{
-			return $data;
+			$name = 'disk_onlyoffice_b24_' . $field;
+			$value = $fresh ? ($values[strtolower($name)] ?? null) : Option::get(Driver::INTERNAL_MODULE_ID, $name);
+			if (!is_string($value) || trim($value) === '')
+			{
+				return null;
+			}
+			$data[$field] = $value;
 		}
 
-		return null;
+		return $data;
+	}
+
+	/** Returns primary registration metadata, including a partial installation, without exposing the secret. */
+	public function getStoredCloudRegistrationHints(): array
+	{
+		$values = $this->readCloudRegistrationOptions();
+		$clientId = $values['disk_onlyoffice_b24_clientid'] ?? '';
+		$serverHost = $values['disk_onlyoffice_b24_serverhost'] ?? '';
+		$secret = $values['disk_onlyoffice_b24_secretkey'] ?? '';
+		$hasSecret = trim($secret) !== '';
+
+		return [
+			'clientId' => trim($clientId) !== '' ? $clientId : null,
+			'serverHost' => trim($serverHost) !== '' ? $serverHost : null,
+			'secretIdentity' => $hasSecret ? hash('sha256', $secret) : null,
+			'complete' => trim($clientId) !== '' && trim($serverHost) !== '' && $hasSecret,
+		];
+	}
+
+	private function readCloudRegistrationOptions(): array
+	{
+		$pool = Main\Application::getInstance()->getConnectionPool();
+		$pool->useMasterOnly(true);
+		try
+		{
+			$connection = Main\Application::getConnection();
+			$names = self::CLOUD_REGISTRATION_OPTIONS;
+			$query = new Main\DB\SqlExpression('SELECT NAME, VALUE FROM b_option WHERE MODULE_ID = ?s AND NAME IN (?@)',
+				Driver::INTERNAL_MODULE_ID, $names);
+			$values = array_column($connection->query($query->compile())->fetchAll(), 'VALUE', 'NAME');
+			$site = Main\Application::getInstance()->getContext()?->getSite();
+			if ($site)
+			{
+				$query = new Main\DB\SqlExpression(
+					'SELECT NAME, VALUE FROM b_option_site WHERE MODULE_ID = ?s AND SITE_ID = ?s AND NAME IN (?@)',
+					Driver::INTERNAL_MODULE_ID, $site, $names,
+				);
+				try
+				{
+					$values = array_replace($values,
+						array_column($connection->query($query->compile())->fetchAll(), 'VALUE', 'NAME'));
+				}
+				catch (Main\DB\SqlQueryException $exception)
+				{
+					if ($connection->isTableExists('b_option_site'))
+					{
+						throw $exception;
+					}
+				}
+			}
+
+			return $values;
+		}
+		finally
+		{
+			$pool->useMasterOnly(false);
+		}
 	}
 
 	public function getServer(bool $original = false): ?string

@@ -111,6 +111,9 @@ return [
 			'catalog.integration.pullmanager' => [
 				'className' => '\\Bitrix\\Catalog\\Integration\\PullManager',
 			],
+			\Bitrix\Catalog\Internal\Service\Rest\ContractorProviderStateInterface::class => [
+				'className' => \Bitrix\Catalog\Internal\Service\Rest\ContractorProviderState::class,
+			],
 		],
 		'readonly' => true,
 	]

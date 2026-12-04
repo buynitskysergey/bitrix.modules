@@ -86,7 +86,6 @@ $arJSCoreConfig = array(
 	),
 	'window' => array(
 		'js' => $pathJS.'/core_window.js',
-		//'css' => $pathCSS.'/core_window.css',
 		'css' => $pathCSSPanel.'/popup.css',
 		'rel' => array('ui.design-tokens'),
 		'lang' => $pathLang.'/js_core.php',
@@ -236,12 +235,7 @@ $arJSCoreConfig = array(
 		'js' => $pathJS.'/core_fullscreen.js'
 	),
 	'spotlight' => array(
-		'js' => '/bitrix/js/main/spotlight/spotlight.js',
-		'css' => '/bitrix/js/main/spotlight/css/spotlight.css',
-		'lang' => $pathLang.'/js/spotlight.php',
-		'rel' => array('ui.dialogs.messagebox', 'ajax'),
-		'bundle_js' => 'spotlight',
-		'bundle_css' => 'spotlight',
+		'rel' => array('main.spotlight'),
 	),
 	'sidepanel' => array(
 		'rel' => array(
@@ -249,9 +243,6 @@ $arJSCoreConfig = array(
 		),
 	),
 	'admin_sidepanel' => array(
-		'js' => array(
-			'/bitrix/js/main/admin_sidepanel.js',
-		),
 		'rel' => array('admin_interface', 'sidepanel'),
 	),
 	'helper' => array(
@@ -322,10 +313,7 @@ $arJSCoreConfig = array(
 		'skip_core' => true,
 	),
 	'loadext' => array(
-		'js' => array(
-			'/bitrix/js/main/loadext/loadext.js',
-			'/bitrix/js/main/loadext/extension.js',
-		),
+		'skip_core' => false,
 	),
 
 	/* external libs */

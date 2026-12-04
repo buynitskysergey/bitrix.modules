@@ -799,6 +799,10 @@ return [
 		'value' => [
 			'serverListEndpoint' => 'https://oo-proxy.bitrix.info/settings/config.json',
 			'vibeofficeCloudProxy' => 'oo-proxy-ms.bitrix.info',
+			'regionalProxyServers' => [
+				'ru' => [['proxy' => 'oo-proxy-ms.bitrix.info', 'region' => 'ru']],
+				'by' => [['proxy' => 'oo-proxy-ms.bitrix.info', 'region' => 'ru']],
+			],
 		],
 		'readonly' => true,
 	],

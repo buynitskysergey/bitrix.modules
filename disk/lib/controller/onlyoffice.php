@@ -1146,6 +1146,8 @@ final class OnlyOffice extends Engine\Controller
 		array $analytics = [],
 	): ?array
 	{
+		Document\Vibeoffice\Box\AutoConnectAgent::scheduleOnDocumentOpen();
+
 		$uls = $this->unifiedLinkUrl->getUlsFromRequest($this->request);
 		$newFile = $this->createDocument($typeFile, $targetFolder, $analytics, $uls);
 
@@ -1229,6 +1231,8 @@ final class OnlyOffice extends Engine\Controller
 
 	public function loadDocumentEditorByViewSessionAction(Models\DocumentSession $documentSession): ?HttpResponse
 	{
+		Document\Vibeoffice\Box\AutoConnectAgent::scheduleOnDocumentOpen();
+
 		if (!$documentSession->isView())
 		{
 			$this->addError(new Error('Could not work with session with {edit} type.'));

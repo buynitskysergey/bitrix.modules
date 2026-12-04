@@ -26,6 +26,22 @@ final class Row
 		public readonly array $options = [],
 		/** The children of the row in a tree, such as the subtasks of a task; null for a row of a list. */
 		public readonly ?int $childCount = null,
+		/** The row looks switched off, as a line that is turned off: its values are muted, it works as any other. */
+		public readonly bool $muted = false,
+		/**
+		 * false leaves the row without a checkbox, as when the user may not change it: a click and the selection
+		 * of the page do not take it. The selection of all the rows or of whole groups comes to a group action as
+		 * a filter, not as ids: the source skips such rows itself, as it checks the rights to them anyway.
+		 */
+		public readonly bool $selectable = true,
+		/**
+		 * Data of the row for the client that no column shows, such as its state and the rights to it for its menu:
+		 * it is not cut to the columns asked for. It goes to the browser as it is, with every row of every page:
+		 * keep it small, of what the user may see, never a secret. Keys are names; values go through JSON.
+		 *
+		 * @var array<string, mixed>
+		 */
+		public readonly array $meta = [],
 	)
 	{
 	}
@@ -45,6 +61,9 @@ final class Row
 			$this->editableCells,
 			$this->options,
 			$this->childCount,
+			$this->muted,
+			$this->selectable,
+			$this->meta,
 		);
 	}
 
@@ -63,6 +82,9 @@ final class Row
 			array_replace($this->editableCells, [$columnId => false]),
 			$this->options,
 			$this->childCount,
+			$this->muted,
+			$this->selectable,
+			$this->meta,
 		);
 	}
 
@@ -83,6 +105,9 @@ final class Row
 			$this->editableCells,
 			array_replace($this->options, [$columnId => $optionIds]),
 			$this->childCount,
+			$this->muted,
+			$this->selectable,
+			$this->meta,
 		);
 	}
 
@@ -101,6 +126,74 @@ final class Row
 			$this->editableCells,
 			$this->options,
 			max(0, $childCount),
+			$this->muted,
+			$this->selectable,
+			$this->meta,
+		);
+	}
+
+	/**
+	 * The row switched off, or on again.
+	 */
+	public function withMuted(bool $muted = true): self
+	{
+		return new self(
+			$this->id,
+			$this->values,
+			$this->editable,
+			$this->counters,
+			$this->actions,
+			$this->quickActions,
+			$this->editableCells,
+			$this->options,
+			$this->childCount,
+			$muted,
+			$this->selectable,
+			$this->meta,
+		);
+	}
+
+	/**
+	 * The row the user may not select, as when they may not change it.
+	 */
+	public function withoutSelection(): self
+	{
+		return new self(
+			$this->id,
+			$this->values,
+			$this->editable,
+			$this->counters,
+			$this->actions,
+			$this->quickActions,
+			$this->editableCells,
+			$this->options,
+			$this->childCount,
+			$this->muted,
+			false,
+			$this->meta,
+		);
+	}
+
+	/**
+	 * The row with more data for the client, over the data of the same keys it has; see {@see Row::$meta}.
+	 *
+	 * @param array<string, mixed> $meta
+	 */
+	public function withMeta(array $meta): self
+	{
+		return new self(
+			$this->id,
+			$this->values,
+			$this->editable,
+			$this->counters,
+			$this->actions,
+			$this->quickActions,
+			$this->editableCells,
+			$this->options,
+			$this->childCount,
+			$this->muted,
+			$this->selectable,
+			array_replace($this->meta, $meta),
 		);
 	}
 
@@ -146,6 +239,22 @@ final class Row
 				static fn(array $optionIds) => array_values(array_map('strval', $optionIds)),
 				$this->options,
 			);
+		}
+
+		if ($this->muted)
+		{
+			$result['muted'] = true;
+		}
+
+		if (!$this->selectable)
+		{
+			$result['selectable'] = false;
+		}
+
+		if (!empty($this->meta))
+		{
+			// An object even for keys PHP takes for numbers: a list would lose them.
+			$result['meta'] = (object)$this->meta;
 		}
 
 		return $result;

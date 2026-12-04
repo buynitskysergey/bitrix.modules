@@ -5,6 +5,7 @@ namespace Bitrix\UI\Controller\DataGrid;
 use Bitrix\Main;
 use Bitrix\Main\Engine\ActionFilter;
 use Bitrix\Main\Web\Json;
+use Bitrix\UI\DataGrid\LegacyUserSettings;
 use Bitrix\UI\DataGrid\UserSettings;
 
 /**
@@ -23,10 +24,26 @@ final class Settings extends Main\Engine\Controller
 		];
 	}
 
-	public function getAction(string $gridId): ?array
+	/**
+	 * @param array $legacyGrid the grid of main.ui.grid to carry the settings of the user over from, once:
+	 *   its id, the map of its columns and the columns of this grid with the ones that sort and the hidden ones
+	 */
+	public function getAction(string $gridId, array $legacyGrid = []): ?array
 	{
 		try
 		{
+			if (!empty($legacyGrid))
+			{
+				LegacyUserSettings::migrateColumns(
+					is_string($legacyGrid['id'] ?? null) ? $legacyGrid['id'] : '',
+					$gridId,
+					self::toArray($legacyGrid['columns'] ?? []),
+					self::toArray($legacyGrid['sortable'] ?? []),
+					self::toArray($legacyGrid['hidden'] ?? []),
+					self::toArray($legacyGrid['columnMap'] ?? []),
+				);
+			}
+
 			return ['settings' => UserSettings::get($gridId)];
 		}
 		catch (Main\ArgumentException $exception)
@@ -70,5 +87,13 @@ final class Settings extends Main\Engine\Controller
 
 			return null;
 		}
+	}
+
+	/**
+	 * An array the request gave, or an empty one for anything else: the helper checks what is in it.
+	 */
+	private static function toArray(mixed $value): array
+	{
+		return is_array($value) ? $value : [];
 	}
 }

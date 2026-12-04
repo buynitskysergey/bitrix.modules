@@ -15,6 +15,10 @@ return [
 		],
 		'readonly' => true,
 	],
+	'feature-flags' => [
+		'value' => [],
+		'readonly' => true,
+	],
 	'ui.entity-selector' => [
 		'value' => [
 			'entities' => [

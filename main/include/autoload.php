@@ -149,6 +149,7 @@ Loader::registerAutoLoadClasses(
 		'CAdminNotify' => 'classes/general/admin_notify.php',
 		'CAdminInformer' => 'classes/general/admin_informer.php',
 		'CSiteCheckerTest' => 'classes/general/site_checker.php',
+		'CSearchFiles' => 'classes/general/search_files.php',
 		'CSqlUtil' => 'classes/general/sql_util.php',
 		'CFileUploader' => 'classes/general/uploader.php',
 		'LPA' => 'classes/general/lpa.php',

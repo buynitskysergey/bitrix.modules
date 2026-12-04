@@ -88,6 +88,7 @@ class CAdminTopPanel
 				'main.wwallpopup',
 				'main.coreAjax',
 			]);
+			Loc::loadMessages($_SERVER['DOCUMENT_ROOT'] . '/bitrix/js/main/wwallpopup/config.php');
 		}
 		?>
 

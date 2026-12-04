@@ -5280,12 +5280,9 @@ final class Vibeoffice extends Engine\Controller
 			$params['versionId'] = $versionId;
 		}
 
-		$absoluteUrl = (string)UrlManager::getInstance()->createByController(
-			$this,
-			'egressDocument',
-			$params,
-			UrlManager::ABSOLUTE_URL,
-		);
+		$absoluteUrl = Document\Vibeoffice\PortalHostUrl::getCurrent()
+			. UrlManager::getInstance()->createByController($this, 'egressDocument', $params)
+		;
 
 		return EgressUrlSignatureCheck::buildSignedUrl(
 			$absoluteUrl,

@@ -46,16 +46,28 @@ final class RegistrationClient extends OnlyOffice\Cloud\BaseSender
 		parent::__construct($serviceUrl);
 	}
 
-	/** Connects a box using the current readable key, if present. */
-	public function connect(string $languageId, ?string $keyId, string $initiator = 'admin', ?string $domain = null): Result
+	/** Ordinary Docs registration may create a client after domain verification. */
+	public function registerDocuments(string $languageId, string $domain): Result
 	{
-		return $this->register('connect', $languageId, $keyId, $initiator, $domain);
+		return $this->request('documents', 'registerClient', ['domain' => $domain, 'languageId' => $languageId]);
+	}
+
+	/** Looks up a previously registered Docs client after the ordinary domain challenge. */
+	public function findRegisteredClient(string $languageId, string $domain): Result
+	{
+		return $this->request('findRegisteredClient', 'findRegisteredClient', ['domain' => $domain, 'languageId' => $languageId]);
+	}
+
+	/** Connects a box using the current readable key, if present. */
+	public function connect(string $languageId, ?string $keyId, string $initiator = 'admin', ?string $domain = null, ?array $expectedBinding = null): Result
+	{
+		return $this->register('connect', $languageId, $keyId, $initiator, $domain, expectedBinding: $expectedBinding);
 	}
 
 	/** Reissues credentials after an administrator requests recovery. */
-	public function restore(string $languageId, string $initiator = 'admin', ?string $domain = null): Result
+	public function restore(string $languageId, string $initiator = 'admin', ?string $domain = null, ?array $expectedBinding = null): Result
 	{
-		return $this->register('restore', $languageId, null, $initiator, $domain);
+		return $this->register('restore', $languageId, null, $initiator, $domain, expectedBinding: $expectedBinding);
 	}
 
 	/** Registers a cloud portal without an existing key. */
@@ -184,6 +196,28 @@ final class RegistrationClient extends OnlyOffice\Cloud\BaseSender
 		{
 			return $this->errors($payload['errors'] ?? null);
 		}
+		if (in_array($this->operation, ['documents', 'findRegisteredClient'], true))
+		{
+			// Both Docs routes use a lazy response containing {data: ...} after domain verification.
+			if (!empty($payload['errors']))
+			{
+				return $this->errors($payload['errors']);
+			}
+			if ((array_key_exists('status', $payload) && $payload['status'] !== 'success') || !is_array($payload['data'] ?? null))
+			{
+				return $this->unavailable();
+			}
+
+			$lookup = $this->operation === 'findRegisteredClient';
+			if ($lookup)
+			{
+				if (!is_bool($payload['data']['found'] ?? null)) { return $this->unavailable(); }
+				if (!$payload['data']['found']) { return (new Result())->setData(['found' => false]); }
+			}
+			$result = $this->registrationData($payload['data'], true);
+			if ($lookup && $result->isSuccess()) { $result->setData(['found' => true] + $result->getData()); }
+			return $result;
+		}
 		if (($payload['status'] ?? null) !== 'success' || !is_array($payload['data'] ?? null))
 		{
 			return $this->unavailable();
@@ -231,14 +265,25 @@ final class RegistrationClient extends OnlyOffice\Cloud\BaseSender
 				'vibeoffice' => $vibeoffice,
 			]);
 		}
+		$result = $this->registrationData($data, false);
+		if ($result->isSuccess())
+		{
+			$result->setData($result->getData() + ['vibeoffice' => $vibeoffice]);
+		}
+
+		return $result;
+	}
+
+	private function registrationData(array $data, bool $required): Result
+	{
 		$validated = [];
 		foreach (['client' => ['clientId', 'secretKey', 'serverHost'], 'documentServer' => ['host']] as $key => $fields)
 		{
-			if (!array_key_exists($key, $data))
+			if (!$required && !array_key_exists($key, $data))
 			{
 				continue;
 			}
-			if (!is_array($data[$key]))
+			if (!is_array($data[$key] ?? null))
 			{
 				return $this->unavailable();
 			}
@@ -251,7 +296,6 @@ final class RegistrationClient extends OnlyOffice\Cloud\BaseSender
 				$validated[$key][$field] = $data[$key][$field];
 			}
 		}
-		$validated['vibeoffice'] = $vibeoffice;
 
 		return (new Result())->setData($validated);
 	}
@@ -264,20 +308,21 @@ final class RegistrationClient extends OnlyOffice\Cloud\BaseSender
 
 	private function register(
 		string $mode, string $languageId, ?string $keyId, string $initiator = 'admin', ?string $domain = null,
-		bool $cloud = false,
+		bool $cloud = false, ?array $expectedBinding = null,
 	): Result
 	{
 		$parameters = [
 			'domain' => $domain ?? self::requestDomain($initiator),
 			'languageId' => $languageId,
 			'type' => 'documents',
-			'vibeoffice' => 1,
+			'vibeoffice' => $expectedBinding === null ? 1 : 2,
 			'vibeofficeMode' => $mode,
 			'keyId' => $keyId,
 			'diskVersion' => ModuleManager::getVersion('disk'),
 			'webhookSignatureContract' => SignatureV2::CONTRACT_ID,
 			'webhookSignatureSupported' => [1, 2],
 		] + ($initiator === 'agent' ? ['vibeofficeInitiator' => 'agent'] : []);
+		if ($expectedBinding !== null) { $parameters['expectedBinding'] = $expectedBinding; }
 		if ($cloud)
 		{
 			unset($parameters['keyId']);
@@ -286,7 +331,15 @@ final class RegistrationClient extends OnlyOffice\Cloud\BaseSender
 			;
 		}
 
-		return $this->request($cloud ? 'cloud' . ucfirst($mode) : $mode, 'registerClient', $parameters);
+		$operation = $cloud ? 'cloud' . ucfirst($mode) : $mode;
+		$result = $this->request($operation, 'registerClient', $parameters);
+		if ($expectedBinding !== null && $result->getErrorCollection()->getErrorByCode('vibeoffice_protocol_unsupported') !== null)
+		{
+			// An older documentproxy issues credentials, or creates another host, before the caller can refuse it, even
+			// for a connection with an existing key. Wait for a documentproxy that checks the binding first.
+			return $this->unavailable();
+		}
+		return $result;
 	}
 
 	private function request(string $operation, string $action, array $parameters): Result

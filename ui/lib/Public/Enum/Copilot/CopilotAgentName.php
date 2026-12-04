@@ -8,4 +8,5 @@ enum CopilotAgentName: string
 {
 	case BITRIX_GPT = 'BitrixGPT Agent';
 	case COPILOT = 'CoPilot Agent';
+	case COWORK_CODE = 'Cowork/Code Agent';
 }

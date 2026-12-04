@@ -37,6 +37,10 @@ final class Field
 	 * @param Aggregate|null $aggregate the total of the field the header of a group shows under it
 	 * @param bool $viewer a file of the field opens in ui.viewer, by the attributes of {@see Value::file()} or
 	 *   else by its address and name; a picture shows itself as the icon of the file. Only for {@see CellType::File}
+	 * @param string|null $hint what the sign beside the title of the column tells on hover and on focus; plain text
+	 * @param bool $hintHtml the hint is markup of the module itself, shown as it is: whatever the module puts in it
+	 *   from users or other sources it encodes on its own ({@see \Bitrix\Main\Text\HtmlFilter::encode()})
+	 * @param bool $locked the user cannot hide the column: it stays in the grid whatever $hidden and the settings say
 	 */
 	public function __construct(
 		public readonly string $id,
@@ -60,6 +64,9 @@ final class Field
 		public readonly ?string $emptyGroupTitle = null,
 		public readonly ?Aggregate $aggregate = null,
 		bool $viewer = false,
+		public readonly ?string $hint = null,
+		public readonly bool $hintHtml = false,
+		public readonly bool $locked = false,
 	)
 	{
 		$this->viewer = $viewer && $type === CellType::File;
@@ -201,6 +208,20 @@ final class Field
 		if ($this->viewer)
 		{
 			$result['viewer'] = true;
+		}
+
+		if ($this->hint !== null && $this->hint !== '')
+		{
+			$result['hint'] = $this->hint;
+			if ($this->hintHtml)
+			{
+				$result['hintHtml'] = true;
+			}
+		}
+
+		if ($this->locked)
+		{
+			$result['locked'] = true;
 		}
 
 		$params = $this->getParams();
